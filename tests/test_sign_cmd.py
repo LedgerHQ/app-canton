@@ -19,7 +19,7 @@ from application_client.canton_response_unpacker import (
     unpack_get_public_key_response,
     unpack_sign_tx_response,
 )
-from utils import verify_signature
+from utils import tx_example, verify_signature
 
 from signing_flows import (
     ROOT_SCREENSHOT_PATH,
@@ -66,7 +66,7 @@ def _check_blind_signing_rejection(backend: BackendInterface, serialized_parts: 
 def test_blind_signing_disabled_go_to_settings(backend: BackendInterface, navigator: Navigator, test_name: str) -> None:
     if backend.device.is_nano:
         pytest.skip("This feature does not exist on Nano devices")
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts("tests/tx_examples/external_sign_ping.json")
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("external_sign_ping.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
     navigator.navigate_until_text_and_compare(
         navigate_instruction=NavInsID.USE_CASE_CHOICE_CONFIRM,
@@ -78,7 +78,7 @@ def test_blind_signing_disabled_go_to_settings(backend: BackendInterface, naviga
 
 
 def test_blind_signing_disabled_go_to_menu(backend: BackendInterface, navigator: Navigator, test_name: str) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts("tests/tx_examples/external_sign_ping.json")
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("external_sign_ping.json"))
     if backend.device.is_nano:
         validation_instructions = [NavInsID.BOTH_CLICK]
         pattern = "Blind signing"
@@ -101,7 +101,7 @@ def test_sign_hash_32(
     navigator: Navigator,
     device: Device,
 ) -> None:
-    tx_hash = Transaction.get_hash_from_json("tests/tx_examples/external_sign_ping.json")
+    tx_hash = Transaction.get_hash_from_json(tx_example("external_sign_ping.json"))
     _sign_and_verify_hash(
         backend,
         device,
@@ -118,7 +118,7 @@ def test_sign_hash_34(
     navigator: Navigator,
     device: Device,
 ) -> None:
-    tx_hash = b"\x00\x01" + Transaction.get_hash_from_json("tests/tx_examples/external_sign_ping.json")
+    tx_hash = b"\x00\x01" + Transaction.get_hash_from_json(tx_example("external_sign_ping.json"))
     _sign_and_verify_hash(
         backend,
         device,
@@ -141,7 +141,7 @@ def test_sign_ping(
         scenario_navigator,
         device=device,
         navigator=navigator,
-        tx_json="tests/tx_examples/external_sign_ping.json",
+        tx_json=tx_example("external_sign_ping.json"),
         blind_sign=True,
         test_name=test_name,
     )
@@ -149,7 +149,7 @@ def test_sign_ping(
 
 def test_sign_hex_string_hash_error(backend: BackendInterface) -> None:
     # Load json
-    with open("tests/tx_examples/external_sign_ping.json", "r", encoding="utf-8") as f:
+    with open(tx_example("external_sign_ping.json"), "r", encoding="utf-8") as f:
         tx_json = f.read()
     # Load json as data object
     tx_data = json.loads(tx_json)
@@ -169,7 +169,7 @@ def test_sign_hex_string_hash_error(backend: BackendInterface) -> None:
 
 def test_sign_max_nodes_hash_error(backend: BackendInterface) -> None:
     # Load json
-    with open("tests/tx_examples/token_transfer_32_children.json", "r", encoding="utf-8") as f:
+    with open(tx_example("token_transfer_32_children.json"), "r", encoding="utf-8") as f:
         tx_json = f.read()
     # Load json as data object
     tx_data = json.loads(tx_json)
@@ -239,7 +239,7 @@ TREE_CHECK_BLIND_SIGNING_TX = [
 
 @pytest.mark.parametrize("tx_name", TREE_CHECK_REFUSED_TX, ids=TREE_CHECK_REFUSED_TX)
 def test_sign_invalid_node_tree_error(backend: BackendInterface, tx_name: str) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(f"tests/tx_examples/{tx_name}.json")
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example(f"{tx_name}.json"))
     path = "m/44'/6767'/0'/0'/0'"
     client = CantonCommandSender(backend)
     with pytest.raises(ExceptionRAPDU) as e:
@@ -250,7 +250,7 @@ def test_sign_invalid_node_tree_error(backend: BackendInterface, tx_name: str) -
 
 @pytest.mark.parametrize("tx_name", TREE_CHECK_BLIND_SIGNING_TX, ids=TREE_CHECK_BLIND_SIGNING_TX)
 def test_sign_invalid_node_tree_blind_signing_disabled(backend: BackendInterface, tx_name: str) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(f"tests/tx_examples/{tx_name}.json")
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example(f"{tx_name}.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
 
 
@@ -259,7 +259,7 @@ def test_sign_invalid_node_tree_blind_signing_disabled(backend: BackendInterface
 # cycle has no order in which both children arrive before their parent, so the child hash lookup
 # fails and the transaction is refused. The tree check does not have to prove reachability itself.
 def test_sign_node_tree_cycle(backend: BackendInterface) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts("tests/tx_examples/tree_err_cycle.json")
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("tree_err_cycle.json"))
     path = "m/44'/6767'/0'/0'/0'"
     client = CantonCommandSender(backend)
     with pytest.raises(ExceptionRAPDU) as e:
@@ -272,7 +272,7 @@ def test_sign_native_transfer(backend: BackendInterface, scenario_navigator: Nav
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/native_transfer.json",
+        tx_json=tx_example("native_transfer.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -281,7 +281,7 @@ def test_sign_token_transfer(backend: BackendInterface, scenario_navigator: Navi
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer.json",
+        tx_json=tx_example("token_transfer.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -292,7 +292,7 @@ def test_sign_token_transfer_consolidate(backend: BackendInterface, scenario_nav
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_consolidate.json",
+        tx_json=tx_example("token_transfer_consolidate.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -303,7 +303,7 @@ def test_sign_token_transfer_consolidate_v2(
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_consolidate_v2.json",
+        tx_json=tx_example("token_transfer_consolidate_v2.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -312,7 +312,7 @@ def test_sign_token_transfer_v2(backend: BackendInterface, scenario_navigator: N
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_v2.json",
+        tx_json=tx_example("token_transfer_v2.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -323,7 +323,7 @@ def test_sign_token_transfer_multistep_v2(backend: BackendInterface, scenario_na
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_multistep_v2.json",
+        tx_json=tx_example("token_transfer_multistep_v2.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -335,7 +335,7 @@ def test_sign_token_transfer_cbtc_send(backend: BackendInterface, scenario_navig
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_cbtc_send.json",
+        tx_json=tx_example("token_transfer_cbtc_send.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -344,7 +344,7 @@ def test_sign_token_transfer_cip107(backend: BackendInterface, scenario_navigato
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_cip107.json",
+        tx_json=tx_example("token_transfer_cip107.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -353,7 +353,7 @@ def test_sign_token_transfer_lower_case(backend: BackendInterface, scenario_navi
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_lower_case.json",
+        tx_json=tx_example("token_transfer_lower_case.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -362,7 +362,7 @@ def test_sign_token_transfer_with_memo(backend: BackendInterface, scenario_navig
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_with_memo.json",
+        tx_json=tx_example("token_transfer_with_memo.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -373,7 +373,7 @@ def test_sign_token_transfer_32_node_children(
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_32_children.json",
+        tx_json=tx_example("token_transfer_32_children.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -391,7 +391,7 @@ def test_sign_proxy_token_transfer_blind_signing_disabled(
         navigator=navigator,
         device=device,
         test_name=test_name,
-        tx_json="tests/tx_examples/token_transfer_proxy.json",
+        tx_json=tx_example("token_transfer_proxy.json"),
         blind_sign=True,
     )
 
@@ -400,7 +400,7 @@ def test_sign_token_transfer_accept(backend: BackendInterface, scenario_navigato
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_accept.json",
+        tx_json=tx_example("token_transfer_accept.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -409,7 +409,7 @@ def test_sign_token_transfer_accept_v2(backend: BackendInterface, scenario_navig
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_accept_v2.json",
+        tx_json=tx_example("token_transfer_accept_v2.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -418,7 +418,7 @@ def test_sign_token_transfer_usdcx_send(backend: BackendInterface, scenario_navi
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_usdcx_send.json",
+        tx_json=tx_example("token_transfer_usdcx_send.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -431,7 +431,7 @@ def test_sign_token_transfer_usdcx_send_two_holdings(
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_usdcx_send_two_holdings.json",
+        tx_json=tx_example("token_transfer_usdcx_send_two_holdings.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -442,23 +442,21 @@ def test_sign_token_transfer_memo_1000(backend: BackendInterface, scenario_navig
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_memo_1000.json",
+        tx_json=tx_example("token_transfer_memo_1000.json"),
         custom_screen_text="Sign transaction to",
     )
 
 
 # A memo over the 1,000-byte limit must stop clear signing, not vanish from the screen.
 def test_sign_memo_too_long_blind_signing_disabled(backend: BackendInterface) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts("tests/tx_examples/token_transfer_memo_1001.json")
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("token_transfer_memo_1001.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
 
 
 # A NUL in the memo key cuts the key on the device. The ledger reads a different key, so the
 # screen must not show it as the memo.
 def test_sign_memo_key_nul_blind_signing_disabled(backend: BackendInterface) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        "tests/tx_examples/token_transfer_memo_key_nul.json"
-    )
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("token_transfer_memo_key_nul.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
 
 
@@ -467,7 +465,7 @@ def test_sign_memo_key_nul_blind_signing_disabled(backend: BackendInterface) -> 
 # the test rewrites that label to two empty labels, which keeps every length the same.
 def test_sign_memo_empty_label_blind_signing_disabled(backend: BackendInterface) -> None:
     daml_tx, nodes, metadata, contracts = Transaction.serialize_from_json_into_tx_parts(
-        "tests/tx_examples/token_transfer_memo_empty_label.json"
+        tx_example("token_transfer_memo_empty_label.json")
     )
     labelled = [i for i, node in enumerate(nodes) if b"\x0a\x02QZ" in node]
     assert len(labelled) == 1
@@ -478,34 +476,28 @@ def test_sign_memo_empty_label_blind_signing_disabled(backend: BackendInterface)
 # A memo key of 64 bytes does not fit the label buffer, so the path is unknown and clear signing
 # must stop.
 def test_sign_memo_key_64_blind_signing_disabled(backend: BackendInterface) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        "tests/tx_examples/token_transfer_memo_key_64.json"
-    )
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("token_transfer_memo_key_64.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
 
 
 # A memo key of 63 dots fits the label buffer, but each dot is escaped, so the path overflows.
 # The values under it must not take the parent path, so clear signing must stop.
 def test_sign_memo_key_dots_blind_signing_disabled(backend: BackendInterface) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        "tests/tx_examples/token_transfer_memo_key_dots.json"
-    )
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("token_transfer_memo_key_dots.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
 
 
 # The memo key appears twice with different texts. The screen cannot tell which one the ledger
 # uses, so clear signing must stop.
 def test_sign_memo_repeated_blind_signing_disabled(backend: BackendInterface) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        "tests/tx_examples/token_transfer_memo_repeated.json"
-    )
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("token_transfer_memo_repeated.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
 
 
 # An empty first memo must still count as a match, so the second one is refused.
 def test_sign_memo_empty_then_set_blind_signing_disabled(backend: BackendInterface) -> None:
     serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        "tests/tx_examples/token_transfer_memo_empty_then_set.json"
+        tx_example("token_transfer_memo_empty_then_set.json")
     )
     _check_blind_signing_rejection(backend, serialized_parts)
 
@@ -513,7 +505,7 @@ def test_sign_memo_empty_then_set_blind_signing_disabled(backend: BackendInterfa
 # A memo of a type the screen cannot show, then a text memo. The first one must still count.
 def test_sign_memo_bool_then_text_blind_signing_disabled(backend: BackendInterface) -> None:
     serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        "tests/tx_examples/token_transfer_memo_bool_then_text.json"
+        tx_example("token_transfer_memo_bool_then_text.json")
     )
     _check_blind_signing_rejection(backend, serialized_parts)
 
@@ -522,7 +514,7 @@ def test_sign_memo_bool_then_text_blind_signing_disabled(backend: BackendInterfa
 # back on.
 def test_sign_memo_repeated_in_child_blind_signing_disabled(backend: BackendInterface) -> None:
     serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        "tests/tx_examples/token_transfer_memo_repeated_in_child.json"
+        tx_example("token_transfer_memo_repeated_in_child.json")
     )
     _check_blind_signing_rejection(backend, serialized_parts)
 
@@ -531,7 +523,7 @@ def test_sign_token_transfer_usdcx_accept(backend: BackendInterface, scenario_na
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_usdcx_accept.json",
+        tx_json=tx_example("token_transfer_usdcx_accept.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -540,7 +532,7 @@ def test_sign_token_transfer_cbtc_accept(backend: BackendInterface, scenario_nav
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_cbtc_accept.json",
+        tx_json=tx_example("token_transfer_cbtc_accept.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -549,7 +541,7 @@ def test_sign_token_transfer_accept_wrong_metadata_contract_id_blind_signing_dis
     backend: BackendInterface, navigator: Navigator, test_name: str
 ) -> None:
     serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        "tests/tx_examples/token_transfer_accept_wrong_metadata_contract_id.json"
+        tx_example("token_transfer_accept_wrong_metadata_contract_id.json")
     )
     if backend.device.is_nano:
         validation_instructions = [NavInsID.BOTH_CLICK]
@@ -578,7 +570,7 @@ def test_sign_transfer_accept_with_empty_strings(
         scenario_navigator,
         navigator=navigator,
         device=device,
-        tx_json="tests/tx_examples/token_transfer_accept_with_empty_strings.json",
+        tx_json=tx_example("token_transfer_accept_with_empty_strings.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -594,7 +586,7 @@ def test_sign_token_transfer_withdraw_sbc(
         scenario_navigator,
         navigator=navigator,
         device=device,
-        tx_json="tests/tx_examples/token_transfer_withdraw_sbc.json",
+        tx_json=tx_example("token_transfer_withdraw_sbc.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -603,7 +595,7 @@ def test_sign_token_transfer_reject(backend: BackendInterface, scenario_navigato
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_reject.json",
+        tx_json=tx_example("token_transfer_reject.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -612,7 +604,7 @@ def test_sign_token_transfer_reject_v2(backend: BackendInterface, scenario_navig
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_reject_v2.json",
+        tx_json=tx_example("token_transfer_reject_v2.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -621,7 +613,7 @@ def test_sign_token_transfer_withdraw(backend: BackendInterface, scenario_naviga
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_withdraw.json",
+        tx_json=tx_example("token_transfer_withdraw.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -630,7 +622,7 @@ def test_sign_token_transfer_withdraw_v2(backend: BackendInterface, scenario_nav
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/token_transfer_withdraw_v2.json",
+        tx_json=tx_example("token_transfer_withdraw_v2.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -639,7 +631,7 @@ def test_sign_token_transfer_wrong_token_admin_blind_signing_disabled(
     backend: BackendInterface, navigator: Navigator, test_name: str
 ) -> None:
     serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        "tests/tx_examples/token_transfer_unknown_token_admin.json"
+        tx_example("token_transfer_unknown_token_admin.json")
     )
     if backend.device.is_nano:
         validation_instructions = [NavInsID.BOTH_CLICK]
@@ -668,7 +660,7 @@ def test_sign_token_transfer_wrong_token_id_blind_signing_enabled(
         scenario_navigator,
         device=device,
         navigator=navigator,
-        tx_json="tests/tx_examples/token_transfer_unknown_token_id.json",
+        tx_json=tx_example("token_transfer_unknown_token_id.json"),
         blind_sign=True,
         test_name="test_sign_token_transfer_wrong_token_id_blind_signing_enabled",
     )
@@ -725,7 +717,7 @@ def test_sign_token_transfer_wrong_token_id_blind_signing_enabled(
     ],
 )
 def test_sign_values_mismatch_blind_signing_disabled(backend: BackendInterface, tx_name: str) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(f"tests/tx_examples/{tx_name}.json")
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example(f"{tx_name}.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
 
 
@@ -751,7 +743,7 @@ def test_sign_values_mismatch_blind_signing_disabled(backend: BackendInterface, 
 )
 def test_sign_value_too_deep_refused(backend: BackendInterface, tx_name: str) -> None:
     path = "m/44'/6767'/0'/0'/0'"
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(f"tests/tx_examples/{tx_name}.json")
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example(f"{tx_name}.json"))
     client = CantonCommandSender(backend)
     with pytest.raises(ExceptionRAPDU) as e:
         with client.sign_tx_in_parts(path, *serialized_parts):
@@ -769,9 +761,7 @@ def test_sign_value_too_deep_refused(backend: BackendInterface, tx_name: str) ->
 # Only a new first APDU starts a new one.
 def test_sign_refused_tx_rejects_more_parts(backend: BackendInterface) -> None:
     path = "m/44'/6767'/0'/0'/0'"
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        "tests/tx_examples/metadata_err_missing_command_id.json"
-    )
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("metadata_err_missing_command_id.json"))
     client = CantonCommandSender(backend)
     with pytest.raises(ExceptionRAPDU) as e:
         with client.sign_tx_in_parts(path, *serialized_parts):
@@ -798,7 +788,7 @@ def test_sign_refused_tx_rejects_more_parts(backend: BackendInterface) -> None:
 )
 def test_sign_metadata_missing_field_refused(backend: BackendInterface, tx_name: str) -> None:
     path = "m/44'/6767'/0'/0'/0'"
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(f"tests/tx_examples/{tx_name}.json")
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example(f"{tx_name}.json"))
     client = CantonCommandSender(backend)
     with pytest.raises(ExceptionRAPDU) as e:
         with client.sign_tx_in_parts(path, *serialized_parts):
@@ -811,7 +801,7 @@ def test_sign_preapproval_proposal(backend: BackendInterface, scenario_navigator
     sign_and_verify_prepared_transaction(
         backend,
         scenario_navigator,
-        tx_json="tests/tx_examples/preapproval_proposal.json",
+        tx_json=tx_example("preapproval_proposal.json"),
         custom_screen_text="Sign transaction to",
     )
 
@@ -821,21 +811,21 @@ def test_sign_withdraw_then_send(backend: BackendInterface, scenario_navigator: 
         sign_and_verify_prepared_transaction(
             backend,
             scenario_navigator,
-            tx_json="tests/tx_examples/token_transfer_withdraw.json",
+            tx_json=tx_example("token_transfer_withdraw.json"),
             custom_screen_text="Sign transaction to",
             snapshot_check=False,
         )
         sign_and_verify_prepared_transaction(
             backend,
             scenario_navigator,
-            tx_json="tests/tx_examples/token_transfer.json",
+            tx_json=tx_example("token_transfer.json"),
             custom_screen_text="Sign transaction to",
             snapshot_check=False,
         )
         sign_and_verify_prepared_transaction(
             backend,
             scenario_navigator,
-            tx_json="tests/tx_examples/token_transfer_accept.json",
+            tx_json=tx_example("token_transfer_accept.json"),
             custom_screen_text="Sign transaction to",
             snapshot_check=False,
         )
