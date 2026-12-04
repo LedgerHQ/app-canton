@@ -36,8 +36,8 @@
 extern char _stack;
 
 // One more level must fit with its leaf work. A record level, the most expensive one, takes
-// about 1 KB on Nano X.
-#define STACK_MARGIN 1536
+// up to about 1.7 KB, depending on the device and the compiler.
+#define STACK_MARGIN 2048
 
 bool stack_has_room(void) {
     uintptr_t sp = (uintptr_t) __builtin_frame_address(0);
