@@ -456,9 +456,7 @@ def test_sign_memo_too_long_blind_signing_disabled(backend: BackendInterface) ->
 # A NUL in the memo key cuts the key on the device. The ledger reads a different key, so the
 # screen must not show it as the memo.
 def test_sign_memo_key_nul_blind_signing_disabled(backend: BackendInterface) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        tx_example("token_transfer_memo_key_nul.json")
-    )
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("token_transfer_memo_key_nul.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
 
 
@@ -478,27 +476,21 @@ def test_sign_memo_empty_label_blind_signing_disabled(backend: BackendInterface)
 # A memo key of 64 bytes does not fit the label buffer, so the path is unknown and clear signing
 # must stop.
 def test_sign_memo_key_64_blind_signing_disabled(backend: BackendInterface) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        tx_example("token_transfer_memo_key_64.json")
-    )
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("token_transfer_memo_key_64.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
 
 
 # A memo key of 63 dots fits the label buffer, but each dot is escaped, so the path overflows.
 # The values under it must not take the parent path, so clear signing must stop.
 def test_sign_memo_key_dots_blind_signing_disabled(backend: BackendInterface) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        tx_example("token_transfer_memo_key_dots.json")
-    )
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("token_transfer_memo_key_dots.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
 
 
 # The memo key appears twice with different texts. The screen cannot tell which one the ledger
 # uses, so clear signing must stop.
 def test_sign_memo_repeated_blind_signing_disabled(backend: BackendInterface) -> None:
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        tx_example("token_transfer_memo_repeated.json")
-    )
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("token_transfer_memo_repeated.json"))
     _check_blind_signing_rejection(backend, serialized_parts)
 
 
@@ -769,9 +761,7 @@ def test_sign_value_too_deep_refused(backend: BackendInterface, tx_name: str) ->
 # Only a new first APDU starts a new one.
 def test_sign_refused_tx_rejects_more_parts(backend: BackendInterface) -> None:
     path = "m/44'/6767'/0'/0'/0'"
-    serialized_parts = Transaction.serialize_from_json_into_tx_parts(
-        tx_example("metadata_err_missing_command_id.json")
-    )
+    serialized_parts = Transaction.serialize_from_json_into_tx_parts(tx_example("metadata_err_missing_command_id.json"))
     client = CantonCommandSender(backend)
     with pytest.raises(ExceptionRAPDU) as e:
         with client.sign_tx_in_parts(path, *serialized_parts):
