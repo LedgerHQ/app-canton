@@ -4,6 +4,11 @@ import re
 from nacl.signing import VerifyKey
 
 
+def tx_example(name: str) -> str:
+    """Path of a transaction example, independent of the current directory"""
+    return str(Path(__file__).parent.resolve() / "tx_examples" / name)
+
+
 def verify_signature(from_public_key: bytes, message: bytes, signature: bytes):
     print("Sig len :", len(signature))
     assert len(signature) == 64, "signature size incorrect"

@@ -20,7 +20,7 @@ from application_client.canton_response_unpacker import (
     unpack_get_public_key_response,
     unpack_sign_tx_response,
 )
-from utils import verify_signature
+from utils import tx_example, verify_signature
 
 from signing_flows import (
     ROOT_SCREENSHOT_PATH,
@@ -395,7 +395,7 @@ def test_sign_onboard_then_preapprove(backend: BackendInterface, scenario_naviga
         sign_and_verify_prepared_transaction(
             backend,
             scenario_navigator,
-            tx_json="tests/tx_examples/preapproval_proposal.json",
+            tx_json=tx_example("preapproval_proposal.json"),
             custom_screen_text="Sign transaction to",
             snapshot_check=False,
         )
