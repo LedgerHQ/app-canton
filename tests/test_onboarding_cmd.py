@@ -20,7 +20,7 @@ from application_client.canton_response_unpacker import (
     unpack_get_public_key_response,
     unpack_sign_tx_response,
 )
-from utils import tx_example, verify_signature
+from utils import ATTESTATION_TEST_KEY, tx_example, verify_signature
 
 from signing_flows import (
     ROOT_SCREENSHOT_PATH,
@@ -357,14 +357,14 @@ def _verify_attestation(
 
 
 def test_sign_onboarding_attested(backend: BackendInterface, scenario_navigator: NavigateWithScenario) -> None:
-    attest_key, attest_pub_key = get_keys_bytes("attestations/data/test/priv-key.pem")
+    attest_key, attest_pub_key = get_keys_bytes(ATTESTATION_TEST_KEY)
     _onboard_party(backend, scenario_navigator, attestation_keys=(attest_key, attest_pub_key))
 
 
 def test_sign_onboarding_attested_devnet_multi(
     backend: BackendInterface, scenario_navigator: NavigateWithScenario
 ) -> None:
-    attest_key, attest_pub_key = get_keys_bytes("attestations/data/test/priv-key.pem")
+    attest_key, attest_pub_key = get_keys_bytes(ATTESTATION_TEST_KEY)
     _onboard_party(
         backend,
         scenario_navigator,
@@ -376,7 +376,7 @@ def test_sign_onboarding_attested_devnet_multi(
 def test_sign_onboarding_attested_testnet_multi(
     backend: BackendInterface, scenario_navigator: NavigateWithScenario
 ) -> None:
-    attest_key, attest_pub_key = get_keys_bytes("attestations/data/test/priv-key.pem")
+    attest_key, attest_pub_key = get_keys_bytes(ATTESTATION_TEST_KEY)
     _onboard_party(
         backend,
         scenario_navigator,

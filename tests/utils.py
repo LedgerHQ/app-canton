@@ -4,6 +4,9 @@ import re
 from nacl.signing import VerifyKey
 
 
+ATTESTATION_TEST_KEY = str(Path(__file__).parent.parent.resolve() / "attestations" / "data" / "test" / "priv-key.pem")
+
+
 def tx_example(name: str) -> str:
     """Path of a transaction example, independent of the current directory"""
     return str(Path(__file__).parent.resolve() / "tx_examples" / name)
